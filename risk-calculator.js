@@ -158,6 +158,7 @@
     input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;background:linear-gradient(90deg,var(--azure) var(--fill,20%),var(--line) var(--fill,20%));cursor:pointer;margin:9px 0 2px}
     input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--azure);box-shadow:0 1px 4px rgba(14,28,43,.2)}
     input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--azure)}
+    @media (pointer:coarse){input[type=range]{height:6px;margin:14px 0 8px}input[type=range]::-webkit-slider-thumb{width:28px;height:28px}input[type=range]::-moz-range-thumb{width:28px;height:28px}}
     /* wrap + a floor width: without them the global min-width:0 lets metrics shrink below their
        content, and a 4-metric row in the narrow rail breaks "16%" across three lines. */
     .scorewrap{display:flex;flex-wrap:wrap;gap:16px 20px;align-items:flex-end;margin:22px 0 20px;padding-top:20px;border-top:1px solid var(--line)}
@@ -388,13 +389,90 @@
     }
 
     /* ---------------- COX (predictors -> personalised survival + COSY) ---------------- */
+    // Optional model.variants = alternative outcome definitions of the same tool (e.g. WAMS:
+    // disabling seizures vs any seizures incl. auras). The active variant's fields override the
+    // top-level model; values of inputs that share a `key` carry over when switching.
+    _coxModel() {
+      const m = this.data.model, vs = m.variants;
+      if (!Array.isArray(vs) || !vs.length) return m;
+      if (this._variant == null || this._variant >= vs.length) this._variant = 0;
+      return Object.assign({}, m, vs[this._variant]);
+    }
+
     _renderCox() {
-      const d = this.data, m = d.model, th = d.thresholds || { group1: 20, group2: 2 };
+      const d = this.data, top = d.model, m = this._coxModel();
       const inputs = m.inputs || [];
       if (this._mode == null) this._mode = "cum";
       if (this._month == null) this._month = 12;
-      if (!this._coxVal || this._coxVal.length !== inputs.length)
-        this._coxVal = inputs.map((i) => i.type === "binary" ? 0 : (i.default != null ? i.default : (i.min || 0)));
+      if (!this._coxVal || this._coxVal.length !== inputs.length || this._coxFor !== this._variant) {
+        const keep = this._coxKeep || {};
+        this._coxVal = inputs.map((inp) => {
+          const prev = inp.key != null ? keep[inp.key] : undefined;
+          if (prev != null) return inp.type === "number" ? Math.min(inp.max != null ? inp.max : prev, Math.max(inp.min != null ? inp.min : prev, prev)) : prev;
+          if (inp.type === "binary") return inp.default != null ? inp.default : 0;
+          if (inp.type === "choice") return inp.default != null ? inp.default : (((inp.options || [])[0] || {}).value || 0);
+          return inp.default != null ? inp.default : (inp.min || 0);
+        });
+        this._coxFor = this._variant;
+      }
+
+      // rail — outcome switch (if any), then predictor inputs; outputs go into #coxout
+      let rail = "";
+      const vs = top.variants;
+      if (Array.isArray(vs) && vs.length > 1) {
+        const vinfo = top.variant_info ? ` <button class="info-dot" data-info="${attr(top.variant_info)}" aria-label="About the two models">i</button>` : "";
+        rail += `<div class="field"><div class="flabel">${esc(top.variant_label || "Outcome")}${vinfo}</div><div class="seg stack" id="coxvar">${vs.map((v, k) => `<button data-k="${k}"${k === this._variant ? ' class="on"' : ""}>${esc(v.label || v.key || "Model " + (k + 1))}</button>`).join("")}</div>${m.variant_note ? `<div class="warn" style="margin-top:8px">${esc(m.variant_note)}</div>` : ""}</div>`;
+      }
+      inputs.forEach((inp, i) => {
+        const info = inp.info ? ` <button class="info-dot" data-info="${attr(inp.info)}" aria-label="About ${attr(inp.name)}">i</button>` : "";
+        if (inp.type === "binary") {
+          rail += `<div class="field"><div class="flabel">${esc(inp.name)}${info}</div><div class="seg" data-ci="${i}">
+            <button data-v="0"${+this._coxVal[i] === 0 ? ' class="on"' : ""}>${esc(inp.off || "No")}</button>
+            <button data-v="1"${+this._coxVal[i] === 1 ? ' class="on"' : ""}>${esc(inp.on || "Yes")}</button></div></div>`;
+        } else if (inp.type === "choice") {
+          rail += `<div class="field"><div class="flabel">${esc(inp.name)}${info}</div><div class="seg${inp.layout === "row" ? "" : " stack"}" data-ci="${i}">` +
+            (inp.options || []).map((o) => `<button data-v="${o.value}"${+this._coxVal[i] === +o.value ? ' class="on"' : ""}>${esc(o.label)}</button>`).join("") + `</div></div>`;
+        } else {
+          const v = this._coxVal[i], mn = +inp.min, mx = +inp.max;
+          rail += `<div class="field"><div class="flabel" style="justify-content:space-between"><span>${esc(inp.name)}${info}</span><span class="pill" id="cip${i}">${v}${inp.unit ? " " + esc(inp.unit) : ""}</span></div>
+            <input type="range" class="coxnum" data-ci="${i}" min="${inp.min}" max="${inp.max}" step="${inp.step || 1}" value="${v}" style="--fill:${(v - mn) / ((mx - mn) || 1) * 100}%"></div>`;
+        }
+      });
+      rail += `<div id="coxout"></div>`;
+      this._rail.innerHTML = rail;
+
+      // wire inputs. Sliders and buttons update the outputs IN PLACE: rebuilding the rail while
+      // a range input is being dragged destroys it, so the drag stopped after one step (desktop
+      // and touch). Only the outcome switch rebuilds the rail (its inputs differ).
+      const sw = this._rail.querySelector("#coxvar");
+      if (sw) sw.addEventListener("click", (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        const k = +b.dataset.k; if (k === this._variant) return;
+        const keep = this._coxKeep || (this._coxKeep = {});
+        (this._coxModel().inputs || []).forEach((inp, i) => { if (inp.key != null) keep[inp.key] = this._coxVal[i]; });
+        this._variant = k; this._renderCox();
+      });
+      this._rail.querySelectorAll(".seg[data-ci]").forEach((seg) => seg.addEventListener("click", (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        this._coxVal[+seg.dataset.ci] = +b.dataset.v;
+        seg.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+        this._coxOutputs();
+      }));
+      this._rail.querySelectorAll(".coxnum").forEach((r) => r.addEventListener("input", (e) => {
+        const i = +e.target.dataset.ci, inp = inputs[i], mn = +e.target.min, mx = +e.target.max;
+        this._coxVal[i] = +e.target.value;
+        e.target.style.setProperty("--fill", (this._coxVal[i] - mn) / ((mx - mn) || 1) * 100 + "%");
+        const pill = this._rail.querySelector("#cip" + i); if (pill) pill.textContent = this._coxVal[i] + (inp.unit ? " " + inp.unit : "");
+        this._coxOutputs();
+      }));
+      this._coxOutputs();
+    }
+
+    // Recompute the personalised curve and redraw outputs (month slider, metrics, driving
+    // verdict, plot) without touching the predictor inputs.
+    _coxOutputs() {
+      const d = this.data, m = this._coxModel(), th = d.thresholds || { group1: 20, group2: 2 };
+      const inputs = m.inputs || [];
       const H0 = m.baseline_H0 || [];
       const Hget = (mo) => H0[Math.max(0, Math.min(mo, H0.length - 1))] || 0;
       const ax = { cum: m.month_max_cum || 120, cosy: m.month_max_cosy || 108 };
@@ -407,17 +485,25 @@
       for (let mo = 0; mo <= ax.cum; mo++) cum[mo] = 100 * (1 - Sf(mo));
       for (let mo = 0; mo <= ax.cosy; mo++) { const s0 = Sf(mo); cosy[mo] = s0 > 0 ? 100 * (1 - Sf(mo + HZ) / s0) : 0; }
       const s = { cum, cosy };
-      // 95% CI band — complementary-log-log SE model (aligned to the official WAMS app):
-      // SE(t,x)^2 = ci_se_base[t]^2 + Σ ci_var_i·(x_i − ref_i)^2 ; cll(S)=ln(H0(t))+LP
+      // 95% CI band. SE of log H(t|x): s(t,x)^2 = ci_se_base[t]^2 + Σ ci_var_i·(x_i − ref_i)^2.
+      // ci_type "cll" (default): symmetric on log(−log S). ci_type "log": symmetric on log S
+      // (R survfit default), i.e. S·exp(±1.96·H·s), upper survival capped at 100%.
       if (m.ci_se_base) {
-        const seB = m.ci_se_base, cl = [], ch = [];
+        const seB = m.ci_se_base, cl = [], ch = [], logType = m.ci_type === "log";
         const varSum = inputs.reduce((a, inp, idx) => a + (inp.ci_var || 0) * Math.pow(Number(this._coxVal[idx]) - (inp.ref || 0), 2), 0);
         for (let mm2 = 0; mm2 <= ax.cum; mm2++) {
           const H = Hget(mm2);
           if (H <= 0) { cl[mm2] = cum[mm2]; ch[mm2] = cum[mm2]; continue; }
-          const cllv = Math.log(H) + LP, SE = Math.sqrt(Math.pow(seB[Math.min(mm2, seB.length - 1)] || 0, 2) + varSum);
-          cl[mm2] = 100 * (1 - Math.exp(-Math.exp(cllv - 1.96 * SE)));   // lower cumulative risk (higher survival)
-          ch[mm2] = 100 * (1 - Math.exp(-Math.exp(cllv + 1.96 * SE)));   // upper cumulative risk
+          const SE = Math.sqrt(Math.pow(seB[Math.min(mm2, seB.length - 1)] || 0, 2) + varSum);
+          if (logType) {
+            const Hx = H * eLP, Sx = Math.exp(-Hx);
+            cl[mm2] = 100 * (1 - Math.min(1, Sx * Math.exp(1.96 * Hx * SE)));   // lower cumulative risk
+            ch[mm2] = 100 * (1 - Sx * Math.exp(-1.96 * Hx * SE));               // upper cumulative risk
+          } else {
+            const cllv = Math.log(H) + LP;
+            cl[mm2] = 100 * (1 - Math.exp(-Math.exp(cllv - 1.96 * SE)));   // lower cumulative risk (higher survival)
+            ch[mm2] = 100 * (1 - Math.exp(-Math.exp(cllv + 1.96 * SE)));   // upper cumulative risk
+          }
         }
         s.cum_lo = cl; s.cum_hi = ch;
       }
@@ -426,37 +512,19 @@
       const lbl = this._mode === "cosy" ? "Seizure-free interval" : "Months since withdrawal";
       const xmax = ax[this._mode];
       const mo = Math.min(this._month, xmax);
-
-      // rail — predictor inputs
-      let rail = "";
-      inputs.forEach((inp, i) => {
-        const info = inp.info ? ` <button class="info-dot" data-info="${attr(inp.info)}" aria-label="About ${attr(inp.name)}">i</button>` : "";
-        if (inp.type === "binary") {
-          rail += `<div class="field"><div class="flabel">${esc(inp.name)}${info}</div><div class="seg" data-ci="${i}">
-            <button data-v="0"${+this._coxVal[i] === 0 ? ' class="on"' : ""}>${esc(inp.off || "No")}</button>
-            <button data-v="1"${+this._coxVal[i] === 1 ? ' class="on"' : ""}>${esc(inp.on || "Yes")}</button></div></div>`;
-        } else {
-          const v = this._coxVal[i];
-          rail += `<div class="field"><div class="flabel" style="justify-content:space-between"><span>${esc(inp.name)}${info}</span><span class="pill" id="cip${i}">${v}${inp.unit ? " " + esc(inp.unit) : ""}</span></div>
-            <input type="range" class="coxnum" data-ci="${i}" min="${inp.min}" max="${inp.max}" step="${inp.step || 1}" value="${v}"></div>`;
-        }
-      });
-      // month slider
-      rail += `<div class="field"><div class="flabel" style="justify-content:space-between"><span>${lbl}</span><span class="pill" id="hzpill">${mo} mo</span></div>
-        <input type="range" id="hz" min="0" max="${xmax}" step="1" value="${mo}"></div>`;
-      // metrics
       const sf = (mm) => Math.max(0, 100 - cum[Math.min(mm, ax.cum)]);
-      rail += `<div class="scorewrap">
-        <div class="metric"><div class="k">Seizure-free at 2 yr &middot; 4 yr</div><div class="v" style="font-size:26px">${sf(24).toFixed(0)}% &middot; ${sf(48).toFixed(0)}%</div></div>
-        <div class="metric sm"><div class="k">Cumulative risk at <span id="atmo">${mo}</span> mo</div><div class="v" id="cumAt">${fmtPct(cum[mo])}</div></div></div>`;
-      // driving verdict from COSY
       const g1 = firstBelow(cosy, th.group1), g2 = firstBelow(cosy, th.group2);
-      rail += `<div class="verdict">
+      const out = this._rail.querySelector("#coxout");
+      out.innerHTML = `<div class="field"><div class="flabel" style="justify-content:space-between"><span>${lbl}</span><span class="pill" id="hzpill">${mo} mo</span></div>
+        <input type="range" id="hz" min="0" max="${xmax}" step="1" value="${mo}" style="--fill:${mo / xmax * 100}%"></div>
+        <div class="scorewrap">
+        <div class="metric"><div class="k">${esc(m.sf_label || "Seizure-free at 2 yr · 4 yr")}</div><div class="v" style="font-size:26px">${sf(24).toFixed(0)}% &middot; ${sf(48).toFixed(0)}%</div></div>
+        <div class="metric sm"><div class="k">Cumulative risk at <span id="atmo">${mo}</span> mo</div><div class="v" id="cumAt">${fmtPct(cum[mo])}</div></div></div>
+        <div class="verdict">
         <div class="vhead">Driving orientation &middot; seizure-free interval <button class="info-dot" data-info="${attr(COSY_INFO)}" aria-label="About COSY and the orientation cut-offs">i</button></div>
         <div class="vrow"><span class="lab"><i style="background:var(--amber-deep)"></i><span class="lt"><b>Group 1</b><span class="t">private &middot; COSY &lt; ${th.group1}%</span></span></span><span class="val" style="color:var(--amber-deep)">${fmtMo(g1)}</span></div>
         <div class="vrow"><span class="lab"><i style="background:var(--red)"></i><span class="lt"><b>Group 2</b><span class="t">commercial &middot; COSY &lt; ${th.group2}%</span></span></span><span class="val" style="color:var(--red)">${fmtMo(g2)}</span></div>
-        <div class="vnote">${th.group1}% and ${th.group2}% are orientation cut-offs used in some jurisdictions — not established limits. Local laws and guidelines apply.</div></div>`;
-      this._rail.innerHTML = rail;
+        <div class="vnote">${th.group1}% and ${th.group2}% are orientation cut-offs used in some jurisdictions — not established limits. Local laws and guidelines apply.${m.cosy_note ? " " + esc(m.cosy_note) : ""}</div></div>`;
 
       // panel
       this._G = plotGeo();
@@ -464,25 +532,16 @@
         <div class="plotwrap" id="plotwrap"><svg class="plot" id="plot" viewBox="0 0 ${this._G.W} ${this._G.H}" role="img" aria-label="Personalised risk curve by month"></svg><div class="tip" id="tip"></div></div>
         <p class="hint">Adjust the predictors on the left — the curve recomputes. Move the cursor across it to read any month.</p>`;
 
-      // wire
-      this._rail.querySelectorAll(".seg[data-ci]").forEach((seg) => seg.addEventListener("click", (e) => {
-        const b = e.target.closest("button"); if (!b) return;
-        this._coxVal[+seg.dataset.ci] = +b.dataset.v; this._renderCox();
-      }));
-      this._rail.querySelectorAll(".coxnum").forEach((r) => r.addEventListener("input", (e) => {
-        this._coxVal[+e.target.dataset.ci] = +e.target.value; this._renderCox();
-      }));
-      const hz = this._rail.querySelector("#hz");
-      hz.style.setProperty("--fill", (mo / xmax * 100) + "%");
+      const hz = out.querySelector("#hz");
       hz.addEventListener("input", (e) => {
         this._month = +e.target.value; const mm = Math.min(this._month, xmax);
         e.target.style.setProperty("--fill", (mm / xmax * 100) + "%");
-        this._rail.querySelector("#hzpill").textContent = mm + " mo";
-        this._rail.querySelector("#atmo").textContent = mm;
-        this._rail.querySelector("#cumAt").textContent = fmtPct(cum[mm]);
+        out.querySelector("#hzpill").textContent = mm + " mo";
+        out.querySelector("#atmo").textContent = mm;
+        out.querySelector("#cumAt").textContent = fmtPct(cum[mm]);
         this._drawCurve();
       });
-      seg2(this._panel.querySelector("#mode"), [{ l: "Cumulative risk", v: "cum" }, { l: "COSY", v: "cosy" }], this._mode, (v) => { this._mode = v; this._renderCox(); });
+      seg2(this._panel.querySelector("#mode"), [{ l: "Cumulative risk", v: "cum" }, { l: "COSY", v: "cosy" }], this._mode, (v) => { this._mode = v; this._coxOutputs(); });
       this._drawCurve();
       this._bindHover(cum, cosy, ax, th, cosyMax);
     }
