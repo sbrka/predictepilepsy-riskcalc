@@ -15,6 +15,7 @@
     :host{display:block;max-width:1100px;margin:18px auto 28px;padding:0 12px;box-sizing:border-box;
       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#0e1c2b;
       line-height:1.5;font-size:15px;-webkit-font-smoothing:antialiased;color-scheme:light}
+    :host([embedded]){max-width:none;margin:2px 0 20px;padding:0}
     *{box-sizing:border-box;min-width:0}
     .card{background:#fff;border:1px solid #e6ecf2;border-radius:16px;padding:18px 22px;box-shadow:0 1px 2px rgba(14,28,43,.04)}
     .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -84,8 +85,23 @@
   }
 
   class EpiqualProfile extends HTMLElement {
+    // Move under "About this score & how it's calculated" inside the calculator card when the page has a
+    // <risk-calculator> with an open shadow root; otherwise stay where the page put it (attribute "standalone" keeps it there).
+    _place(tries = 0) {
+      if (this.hasAttribute("standalone")) return;
+      const rc = document.querySelector("risk-calculator");
+      const bi = rc && rc.shadowRoot && rc.shadowRoot.querySelector("#belowinfo");
+      if (!bi) { if (rc && tries < 60) setTimeout(() => this._place(tries + 1), 250); return; }
+      if (bi.contains(this)) return;
+      this._moving = true; this.setAttribute("embedded", ""); bi.style.display = ""; bi.appendChild(this); this._moving = false;
+    }
+    disconnectedCallback() {
+      if (this._moving || !this._done) return;
+      setTimeout(() => { if (!this.isConnected) { this.removeAttribute("embedded"); this._place(); } }, 300);
+    }
     connectedCallback() {
-      if (this._done) return; this._done = true;
+      if (this._done) { this._place(); return; }
+      this._done = true;
       const id = (this.getAttribute("model") || "").toUpperCase();
       const p = DATA[id];
       if (!p) { this.style.display = "none"; return; }
@@ -121,6 +137,7 @@
             <div class="links"><a href="https://predictepilepsy.com/epiqual/">How EPIQUAL works</a>${p.doi ? `<a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">Original publication</a>` : ""}</div>
           </details>
         </section>`;
+      this._place();
     }
   }
   customElements.define("epiqual-profile", EpiqualProfile);
