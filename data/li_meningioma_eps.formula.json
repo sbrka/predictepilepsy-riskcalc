@@ -1,0 +1,130 @@
+{
+ "schema_version": "1.0",
+ "id": "li_meningioma_eps",
+ "kind": "formula",
+ "meta": {
+  "title": "Early seizures after meningioma surgery with peritumoral oedema",
+  "abbrev": "EPS",
+  "doi": "10.1186/s12883-026-05331-4",
+  "pmid": "43073863",
+  "citation": "BMC Neurol 2026;26:784",
+  "authors": "Li Z, Sun Z, Niyazi R, Aikemu Z, Hu X, Yan R, Maimaiti A",
+  "year": 2026,
+  "journal": "BMC Neurology",
+  "outcome": "Probability of a seizure within 7 days after craniotomy (early postoperative seizure) in seizure-naive adults with a supratentorial meningioma and peritumoral brain oedema, estimated before surgery from five clinical, imaging and laboratory features.",
+  "clinical_utility": "Preoperative counselling and perioperative risk assessment (for example, how closely to watch for seizures in the first postoperative week). Single-centre model with internal validation only; the authors state it is not a stand-alone rule for starting or withholding prophylactic antiseizure medication.",
+  "cff_info": "<p><b>What this shows.</b> The probability of an <b>early postoperative seizure</b> (any seizure within <b>7 days</b> of craniotomy) in adults with a <b>supratentorial meningioma and peritumoral brain oedema</b> (PTBE) who had no seizures before surgery (Li et&nbsp;al., <i>BMC Neurology</i> 2026). The estimate is made immediately before surgery, from five features: PTBE grade, sensorimotor cortex involvement, tumour volume, neutrophil-to-lymphocyte ratio (NLR) and albumin-corrected serum calcium.</p><p><b>Cohort.</b> Single centre (Xinjiang, China), 397 consecutive patients operated on 2020&ndash;2024; 52 (13.1%) had an early postoperative seizure. Predictors were selected by LASSO from 12 prespecified candidates and fitted by multivariable logistic regression. 28% received perioperative prophylactic antiseizure medication, so the estimate describes risk under the usual care of that centre, not risk without medication.</p><p><b>Performance.</b> Apparent AUC 0.858; after 1,000 bootstrap resamples repeating the whole model-building process, optimism-corrected AUC 0.840, calibration slope 0.89, calibration intercept &minus;0.03 and Brier score 0.091. Results were similar when prophylactic medication was added, when PTBE volume replaced PTBE grade, and when hypocalcaemia (&lt;2.20 mmol/L) replaced continuous calcium.</p><p><b>Limits.</b> <b>No external validation</b>, a single centre and only 52 events. The outcome covers the first postoperative week only and must not be extended to late seizures (see the separate late-seizure calculator). <b>Calibration caution:</b> this page uses the equation printed in the paper's Table&nbsp;3. When that equation is applied to the patient characteristics the paper reports in Table&nbsp;2, it predicts roughly 65&ndash;80 early seizures in a cohort that had 52. Because an ordinary logistic fit reproduces its own event count exactly, the printed equation may over-estimate absolute risk, perhaps by a factor of 1.3&ndash;1.6. The printed nomogram (Figure&nbsp;3) is also not drawn to the same scale as Table&nbsp;3. Read the result as a ranking of risk, not as an exact probability. The authors state that the model should not be used on its own to start or withhold prophylactic antiseizure medication.</p>"
+ },
+ "predictors": [
+  {
+   "name": "Peritumoral oedema grade",
+   "coef": 0.84,
+   "options": [
+    {
+     "label": "Grade 1 (mild)",
+     "points": 0
+    },
+    {
+     "label": "Grade 2 (severe)",
+     "points": 1
+    }
+   ],
+   "assess": "Grade 1: oedema extends less than half the maximum tumour diameter. Grade 2: oedema extends at least half the maximum tumour diameter, or involves midline structures. Graded on preoperative T2-weighted or FLAIR MRI. Grade 2 OR 2.32 (1.29–4.17)."
+  },
+  {
+   "name": "Sensorimotor cortex involvement",
+   "coef": 0.78,
+   "options": [
+    {
+     "label": "No",
+     "points": 0
+    },
+    {
+     "label": "Yes",
+     "points": 1
+    }
+   ],
+   "assess": "Tumour attached to, compressing, or directly adjacent to the precentral or postcentral gyrus on preoperative MRI. OR 2.18 (1.19–4.01)."
+  },
+  {
+   "name": "Tumour volume",
+   "type": "slider",
+   "min": 5,
+   "max": 100,
+   "step": 1,
+   "default": 35,
+   "unit": "cm³",
+   "spline": [
+    [
+     5,
+     -0.48
+    ],
+    [
+     100,
+     1.04
+    ]
+   ],
+   "assess": "Preoperative tumour volume on contrast-enhanced T1-weighted MRI (semi-automated segmentation), in cm³. OR 1.17 (1.05–1.31) per 10 cm³, a linear effect. The range 5–100 cm³ is the range of the published nomogram; the cohort median was 34.6 cm³."
+  },
+  {
+   "name": "Neutrophil-to-lymphocyte ratio",
+   "type": "slider",
+   "min": 1,
+   "max": 7,
+   "step": 0.1,
+   "default": 2.5,
+   "unit": "",
+   "spline": [
+    [
+     1,
+     -0.585
+    ],
+    [
+     7,
+     1.755
+    ]
+   ],
+   "assess": "Absolute neutrophil count divided by absolute lymphocyte count, from blood taken within 24 h before surgery. OR 1.48 (1.21–1.80) per 1 unit, a linear effect. The range 1–7 is that of the published nomogram; the cohort median was 2.50."
+  },
+  {
+   "name": "Albumin-corrected serum calcium",
+   "type": "slider",
+   "min": 1.9,
+   "max": 2.6,
+   "step": 0.01,
+   "default": 2.3,
+   "unit": "mmol/L",
+   "spline": [
+    [
+     1.9,
+     1.88
+    ],
+    [
+     2.6,
+     -1.41
+    ]
+   ],
+   "assess": "Serum calcium corrected for albumin, from blood taken within 24 h before surgery, in mmol/L. Lower calcium raises the risk: OR 0.63 (0.48–0.82) per 0.1 mmol/L increase, a linear effect. The range 1.90–2.60 mmol/L is that of the published nomogram; the cohort mean was 2.28. This is an association; the paper does not show that correcting low calcium lowers seizure risk."
+  }
+ ],
+ "model": {
+  "type": "logistic",
+  "intercept": 0,
+  "panel_title": "Probability of an early postoperative seizure (within 7 days)",
+  "outputs": [
+   {
+    "label": "Seizure within 7 days of surgery",
+    "intercept": -2.555
+   }
+  ],
+  "donut_sub": "predicted risk",
+  "note": "Single-centre model (n=397, 52 events) with internal bootstrap validation only. The equation printed in the paper appears to over-estimate absolute risk: applied to the cohort the paper describes, it predicts roughly 65–80 seizures against 52 observed. Read the result as a ranking, not an exact probability. Applies to the first 7 days after surgery only, under usual care (28% received prophylactic medication). Not a stand-alone rule for antiseizure prophylaxis.",
+  "viz_info": "The model is the published logistic regression (Li 2026, Table 3). The waterfall starts from a reference patient (grade 1 oedema, no sensorimotor involvement, 35 cm³, NLR 2.5, calcium 2.30 mmol/L; predicted 7.2%) and shows how each feature raises (coloured) or lowers (red) the predicted probability. The donut shows the total."
+ },
+ "provenance": {
+  "extraction_method": "paper_table",
+  "source": "Li Z et al., BMC Neurol 2026;26:784, doi 10.1186/s12883-026-05331-4, PMID 43073863 (PMC13794359). Coefficients and intercept verbatim from Table 3 (page 8): intercept 6.720; Grade 2 PTBE 0.840; sensorimotor cortex 0.780; tumour volume 0.160 per 10 cm³; NLR 0.390 per unit; albumin-corrected calcium -0.470 per 0.1 mmol/L. Performance from Table 4; sensitivity analyses from Supplementary Table S2. PDF and supplements in 0_inbox/papers/li_2026_meningioma_eps/.",
+  "review_status": "human_reviewed",
+  "notes": "Formula/logistic, 5 predictors. Continuous terms are entered as two-point linear splines referenced to a reference patient so the waterfall starts at a realistic baseline: volume 0.016/cm³ ref 35; NLR 0.39/unit ref 2.5; calcium -4.70 per mmol/L ref 2.30. Exactly linear inside the slider range (spline ends = slider ends). Output intercept -2.555 = 6.720 + 0.016*35 + 0.39*2.5 - 4.70*2.30, i.e. the reference patient's linear predictor; total LP = Table 3 equation exactly. Checks: Table 3 internally consistent (each Wald = (beta/SE)^2, OR = exp(beta), 95% CI = exp(beta +/- 1.96 SE)). Units confirmed by plausibility (calcium in units of 0.1 mmol/L; volume per 10 cm³); the alternative reading (calcium in mmol/L) gives ~100% risk for everyone. Calibration concern: integrating the Table 3 equation over the Table 2 group descriptives (PTBE/sensorimotor proportions, volume and NLR medians/IQR as log-normal, calcium mean/SD as normal) gives expected events ~65 (continuous inputs at group medians) to ~82 (with spread) against 52 observed; an unpenalised ML logistic fit reproduces its own event count, so the printed intercept and/or coefficients do not reconcile with the published descriptives. Fig 3 nomogram is not to the scale of Table 3 (non-linear tumour-volume axis; implied 0-point LP -5.50 vs -5.03 from Table 3). Model values are the printed ones; no recalibration applied. Licence of the article CC BY-NC-ND 4.0: only the published coefficients (facts) are used; no figure or text is reproduced. Built 2026-11-30."
+ }
+}

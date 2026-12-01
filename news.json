@@ -1,6 +1,113 @@
 {
- "generated": "2026-11-15",
+ "generated": "2026-12-01",
  "items": [
+  {
+   "id": "2026-12-01-meningioma-early-seizures",
+   "date": "2026-12-01",
+   "type": "new",
+   "title": "Meningioma Early Seizures",
+   "summary": "Probability of a seizure in the first 7 days after surgery for a supratentorial meningioma with peritumoral oedema, estimated before the operation.",
+   "details": [
+    "397 seizure-naive adults operated at one centre in Xinjiang, China (2020–2024); 52 (13.1%) had a seizure within 7 days.",
+    "Five inputs: oedema grade, sensorimotor cortex involvement, tumour volume, neutrophil-to-lymphocyte ratio and albumin-corrected calcium. Optimism-corrected AUC 0.840 after bootstrap validation; no external validation.",
+    "The printed equation predicts more seizures than the cohort had, so read the result as a ranking rather than an exact probability. It complements the late-seizure meningioma calculator."
+   ],
+   "sources": [],
+   "badge": {
+    "text": "EPS",
+    "group": "g1"
+   },
+   "calcs": [
+    {
+     "key": "li_meningioma_eps",
+     "name": "Meningioma Early Seizures",
+     "desc": "Probability of a seizure within 7 days of meningioma surgery when there is peritumoral oedema, from 5 preoperative factors.",
+     "group": "g1",
+     "url": "https://predictepilepsy.com/calc-meningioma-early-seizures/",
+     "badge_text": "EPS",
+     "outcome": "Probability of a seizure within 7 days after craniotomy (early postoperative seizure) in seizure-naive adults with a supratentorial meningioma and peritumoral brain oedema, estimated before surgery from five clinical, imaging and laboratory features.",
+     "cite": {
+      "authors": "Li Z, Sun Z, Niyazi R, Aikemu Z, Hu X, Yan R, Maimaiti A",
+      "journal": "BMC Neurology",
+      "year": 2026,
+      "doi": "10.1186/s12883-026-05331-4",
+      "pmid": "43073863"
+     },
+     "tier": "C",
+     "n": "397",
+     "external_validation": false,
+     "setting": "single-centre",
+     "rationale": "Retrospective single-centre cohort (n=397, 52 early postoperative seizures) with LASSO selection and bootstrap internal validation only (optimism-corrected AUC 0.840, calibration slope 0.89). No external validation. The printed Table 3 equation does not reconcile with the paper's own Table 2 descriptives (it implies roughly 65-80 events against 52 observed), and the Figure 3 nomogram is not to the same scale, so absolute risks may be over-estimated. Tier C. The only model on the site for early (7-day) postoperative seizures; complements the late-seizure Zhang nomogram.",
+     "rec": "",
+     "rec_why": ""
+    }
+   ]
+  },
+  {
+   "id": "2026-12-01-paediatric-se-scores",
+   "date": "2026-12-01",
+   "type": "update",
+   "title": "Paediatric status epilepticus scores: a 2026 review",
+   "summary": "A focused review of scores for children with status epilepticus found that their performance varies widely between settings; notes are now shown on STEPSS and END-IT.",
+   "details": [
+    "STEPSS ranged from the favourable derivation results to near-chance discrimination in larger retrospective cohorts.",
+    "END-IT, derived in adults, performed close to chance in an independent paediatric intensive care cohort; the calculator is for adults only.",
+    "The review concludes that no paediatric score is validated to set an individual child's treatment intensity (Kordcal et al., Seizure 2026)."
+   ],
+   "sources": [],
+   "badge": {
+    "text": "Children",
+    "group": "g7"
+   },
+   "calcs": [
+    {
+     "key": "stepss",
+     "name": "STEPSS — paediatric SE severity score",
+     "desc": "Risk of poor outcome (POPC ≥3) in children with status epilepticus — the paediatric STESS (Sidharth 2019). Cut-off >3.",
+     "group": "g7",
+     "url": "https://predictepilepsy.com/calc-stepss/",
+     "badge_text": "STEPSS",
+     "outcome": "Risk of an unfavourable short-term outcome (Paediatric Overall Performance Category ≥3, i.e. moderate disability to death, at discharge) in children with status epilepticus.",
+     "cite": {
+      "authors": "Sidharth, Sankhyan N, Malhi P, Jayashree M",
+      "journal": "Seizure",
+      "year": 2019,
+      "doi": "10.1016/j.seizure.2019.09.005",
+      "pmid": "31536850"
+     },
+     "tier": "B",
+     "n": "140",
+     "external_validation": true,
+     "setting": "se_prognosis",
+     "rationale": "Prospective single-centre paediatric derivation (n=140, 7 deaths, 15 unfavourable outcomes; NPV 0.99 at >3) with small independent external validations (e.g. Soydan Ekin 2022; Mahesh 2026 PICU n=50, 0% mortality at <=2). Few events overall, so best used to rule out a poor outcome. A 2026 focused review (Kordcal, Seizure, PMID 43085041; 10 reports, 9 cohorts) found performance varying from the favourable derivation to near-chance discrimination in larger retrospective cohorts. Tier B kept pending the full text with the cohort-level AUCs; a downgrade to C is under consideration.",
+     "rec": "rec",
+     "rec_why": "Recommended — the only severity score for children with status epilepticus. Tier B: n=140, few events. Performance varies widely between settings, down to near chance in larger retrospective cohorts (Kordcal 2026 review), so use it mainly to rule out a poor outcome at low scores."
+    },
+    {
+     "key": "endit",
+     "name": "END-IT — functional outcome after CSE",
+     "desc": "Risk of poor functional outcome (mRS 3–6) at 3 months after convulsive status epilepticus, from 5 bedside items (Gao 2016). Cut-off ≥3.",
+     "group": "g7",
+     "url": "https://predictepilepsy.com/calc-endit/",
+     "badge_text": "END-IT",
+     "outcome": "Risk of an unfavorable functional outcome (modified Rankin Scale 3–6, i.e. death or dependence) at 3 months after discharge, in adults with convulsive status epilepticus.",
+     "cite": {
+      "authors": "Gao Q, Ou-Yang T-P, Sun X-L, Yang F, Wu C, Kang T, Kang X-G, Jiang W",
+      "journal": "Critical Care",
+      "year": 2016,
+      "doi": "10.1186/s13054-016-1221-9",
+      "pmid": "26916702"
+     },
+     "tier": "B",
+     "n": "132",
+     "external_validation": true,
+     "setting": "se_prognosis",
+     "rationale": "Retrospective single-centre derivation (n=132, 62 unfavourable outcomes) with independent external validations showing moderate transported discrimination, e.g. Magdy 2026 (prospective, n=114, AUC 0.747, sensitivity 0.52 / specificity 0.84 at >=3; comorbidity added independent information). Usable with caution; the only score built for 3-month functional outcome. A 2026 review of paediatric SE scores (Kordcal, Seizure, PMID 43085041) reports near-chance performance in an independent paediatric ICU cohort, so it applies to adults only.",
+     "rec": "rec",
+     "rec_why": "Recommended — the only score for 3-month functional outcome after status epilepticus. Tier B: small single-centre derivation (n=132); external validations show moderate discrimination (AUC 0.747 in Magdy 2026). Adults only: near chance in an independent paediatric ICU cohort (Kordcal 2026 review)."
+    }
+   ]
+  },
   {
    "id": "2026-11-15-dias3-decompressive-surgery",
    "date": "2026-11-15",
@@ -208,9 +315,9 @@
      "n": "132",
      "external_validation": true,
      "setting": "se_prognosis",
-     "rationale": "Retrospective single-centre derivation (n=132, 62 unfavourable outcomes) with independent external validations showing moderate transported discrimination, e.g. Magdy 2026 (prospective, n=114, AUC 0.747, sensitivity 0.52 / specificity 0.84 at >=3; comorbidity added independent information). Usable with caution; the only score built for 3-month functional outcome.",
+     "rationale": "Retrospective single-centre derivation (n=132, 62 unfavourable outcomes) with independent external validations showing moderate transported discrimination, e.g. Magdy 2026 (prospective, n=114, AUC 0.747, sensitivity 0.52 / specificity 0.84 at >=3; comorbidity added independent information). Usable with caution; the only score built for 3-month functional outcome. A 2026 review of paediatric SE scores (Kordcal, Seizure, PMID 43085041) reports near-chance performance in an independent paediatric ICU cohort, so it applies to adults only.",
      "rec": "rec",
-     "rec_why": "Recommended — the only score for 3-month functional outcome after status epilepticus. Tier B: small single-centre derivation (n=132); external validations show moderate discrimination (AUC 0.747 in Magdy 2026)."
+     "rec_why": "Recommended — the only score for 3-month functional outcome after status epilepticus. Tier B: small single-centre derivation (n=132); external validations show moderate discrimination (AUC 0.747 in Magdy 2026). Adults only: near chance in an independent paediatric ICU cohort (Kordcal 2026 review)."
     },
     {
      "key": "stepss",
@@ -231,9 +338,9 @@
      "n": "140",
      "external_validation": true,
      "setting": "se_prognosis",
-     "rationale": "Prospective single-centre paediatric derivation (n=140, 7 deaths, 15 unfavourable outcomes; NPV 0.99 at >3) with small independent external validations (e.g. Soydan Ekin 2022; Mahesh 2026 PICU n=50, 0% mortality at <=2). Few events overall, so best used to rule out a poor outcome.",
+     "rationale": "Prospective single-centre paediatric derivation (n=140, 7 deaths, 15 unfavourable outcomes; NPV 0.99 at >3) with small independent external validations (e.g. Soydan Ekin 2022; Mahesh 2026 PICU n=50, 0% mortality at <=2). Few events overall, so best used to rule out a poor outcome. A 2026 focused review (Kordcal, Seizure, PMID 43085041; 10 reports, 9 cohorts) found performance varying from the favourable derivation to near-chance discrimination in larger retrospective cohorts. Tier B kept pending the full text with the cohort-level AUCs; a downgrade to C is under consideration.",
      "rec": "rec",
-     "rec_why": "Recommended — the only severity score for children with status epilepticus. Tier B: n=140, few events; small external validations support ruling out a poor outcome at low scores."
+     "rec_why": "Recommended — the only severity score for children with status epilepticus. Tier B: n=140, few events. Performance varies widely between settings, down to near chance in larger retrospective cohorts (Kordcal 2026 review), so use it mainly to rule out a poor outcome at low scores."
     },
     {
      "key": "tiamkao",
@@ -749,9 +856,9 @@
      "n": "132",
      "external_validation": true,
      "setting": "se_prognosis",
-     "rationale": "Retrospective single-centre derivation (n=132, 62 unfavourable outcomes) with independent external validations showing moderate transported discrimination, e.g. Magdy 2026 (prospective, n=114, AUC 0.747, sensitivity 0.52 / specificity 0.84 at >=3; comorbidity added independent information). Usable with caution; the only score built for 3-month functional outcome.",
+     "rationale": "Retrospective single-centre derivation (n=132, 62 unfavourable outcomes) with independent external validations showing moderate transported discrimination, e.g. Magdy 2026 (prospective, n=114, AUC 0.747, sensitivity 0.52 / specificity 0.84 at >=3; comorbidity added independent information). Usable with caution; the only score built for 3-month functional outcome. A 2026 review of paediatric SE scores (Kordcal, Seizure, PMID 43085041) reports near-chance performance in an independent paediatric ICU cohort, so it applies to adults only.",
      "rec": "rec",
-     "rec_why": "Recommended — the only score for 3-month functional outcome after status epilepticus. Tier B: small single-centre derivation (n=132); external validations show moderate discrimination (AUC 0.747 in Magdy 2026)."
+     "rec_why": "Recommended — the only score for 3-month functional outcome after status epilepticus. Tier B: small single-centre derivation (n=132); external validations show moderate discrimination (AUC 0.747 in Magdy 2026). Adults only: near chance in an independent paediatric ICU cohort (Kordcal 2026 review)."
     },
     {
      "key": "stepss",
@@ -772,9 +879,9 @@
      "n": "140",
      "external_validation": true,
      "setting": "se_prognosis",
-     "rationale": "Prospective single-centre paediatric derivation (n=140, 7 deaths, 15 unfavourable outcomes; NPV 0.99 at >3) with small independent external validations (e.g. Soydan Ekin 2022; Mahesh 2026 PICU n=50, 0% mortality at <=2). Few events overall, so best used to rule out a poor outcome.",
+     "rationale": "Prospective single-centre paediatric derivation (n=140, 7 deaths, 15 unfavourable outcomes; NPV 0.99 at >3) with small independent external validations (e.g. Soydan Ekin 2022; Mahesh 2026 PICU n=50, 0% mortality at <=2). Few events overall, so best used to rule out a poor outcome. A 2026 focused review (Kordcal, Seizure, PMID 43085041; 10 reports, 9 cohorts) found performance varying from the favourable derivation to near-chance discrimination in larger retrospective cohorts. Tier B kept pending the full text with the cohort-level AUCs; a downgrade to C is under consideration.",
      "rec": "rec",
-     "rec_why": "Recommended — the only severity score for children with status epilepticus. Tier B: n=140, few events; small external validations support ruling out a poor outcome at low scores."
+     "rec_why": "Recommended — the only severity score for children with status epilepticus. Tier B: n=140, few events. Performance varies widely between settings, down to near chance in larger retrospective cohorts (Kordcal 2026 review), so use it mainly to rule out a poor outcome at low scores."
     },
     {
      "key": "after",

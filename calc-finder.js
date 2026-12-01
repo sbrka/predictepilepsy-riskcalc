@@ -61,6 +61,7 @@
     ["calc-stampe2", "STAMPE² Score", "Epilepsy outcome after meningioma resection.", "g1", "tumour"],
     ["calc-glioma-epilepsy", "Glioma-Related Epilepsy", "Epilepsy in diffuse high-grade glioma.", "g1", "tumour"],
     ["calc-meningioma-seizures", "Meningioma Late Seizures", "Probability of late postoperative seizures after meningioma resection, from 5 factors.", "g1", "tumour"],
+    ["calc-meningioma-early-seizures", "Meningioma Early Seizures", "Probability of a seizure within 7 days of meningioma surgery when there is peritumoral oedema, from 5 preoperative factors.", "g1", "tumour", { pop: "adult" }],
     ["calc-bm-seizures", "Brain Metastases Seizures", "Probability of a seizure in a patient with brain metastases, from 3 factors (small cohort).", "g1", "tumour"],
     ["calc-ncc-seizure-recurrence", "Neurocysticercosis (adults)", "Seizure recurrence in solitary calcified neurocysticercosis.", "g1", "infection", { pop: "adult" }],
     ["calc-nepc", "NEPC (paediatric NCC)", "6-month seizure-recurrence risk in children with neurocysticercosis.", "g1", "infection", { pop: "paed" }],
@@ -180,8 +181,8 @@
     "calc-acard-se-mortality": ["ec", "Editor\u2019s choice for short-term (30-day) mortality after status epilepticus \u2014 the strongest available tool for this question (tier A; derived n=689, externally validated n=569, AUC 0.86/0.85; outperforms STESS/mSTESS/EMSE/SACE). Point table and per-score risks are exact from the paper. (For long-term 2-year mortality, see the ACD score.)"],
     "calc-stess": ["rec", "Recommended — tier A (n=154 at derivation, externally validated in many cohorts). Best at ruling out death at low scores; ACARD is the editor's choice for 30-day mortality."],
     "calc-emse": ["rec", "Recommended — tier B (n=698, AUC 0.83, internal validation of the nomogram; EMSE parameters externally validated). ACARD is the editor's choice for 30-day mortality."],
-    "calc-endit": ["rec", "Recommended — the only score for 3-month functional outcome after status epilepticus. Tier B: small single-centre derivation (n=132); external validations show moderate discrimination (AUC 0.747 in Magdy 2026)."],
-    "calc-stepss": ["rec", "Recommended — the only severity score for children with status epilepticus. Tier B: n=140, few events; small external validations support ruling out a poor outcome at low scores."],
+    "calc-endit": ["rec", "Recommended — the only score for 3-month functional outcome after status epilepticus. Tier B: small single-centre derivation (n=132); external validations show moderate discrimination (AUC 0.747 in Magdy 2026). Adults only: near chance in an independent paediatric ICU cohort (Kordcal 2026 review)."],
+    "calc-stepss": ["rec", "Recommended — the only severity score for children with status epilepticus. Tier B: n=140, few events. Performance varies widely between settings, down to near chance in larger retrospective cohorts (Kordcal 2026 review), so use it mainly to rule out a poor outcome at low scores."],
     "calc-tiamkao": ["rec", "Recommended — tier B (national database, n=10,924, validated in a second split of the same database, ROC 0.84); purely clinical, for settings without EEG or imaging."],
 };
   const bySlug = Object.fromEntries(CALCS.map((c) => [c[0], c]));
@@ -198,7 +199,7 @@
   // Clean short badge labels where the auto-abbrev (first word) would be an ugly long truncation.
   const AB = {
     "calc-ncc-seizure-recurrence": "NCC", "calc-tts-postop-withdrawal": "TTS",
-    "calc-autoimmune-enceph-recurrence": "AIE", "calc-meningioma-seizures": "Mening.",
+    "calc-autoimmune-enceph-recurrence": "AIE", "calc-meningioma-seizures": "Mening.", "calc-meningioma-early-seizures": "EPS",
     "calc-postop-iq85": "IQ>85", "calc-postop-iq70": "IQ>70", "calc-postop-dq50": "DQ>50",
   };
   // Font size that keeps an abbreviation on ONE line inside the 58px badge (~52px usable, weight 800).
