@@ -33,7 +33,8 @@
     .rng{position:absolute;top:-4px;height:18px;border-left:2px solid #0e1c2b;border-right:2px solid #0e1c2b;border-top:1.5px dashed #0e1c2b;opacity:.55}
     .mk{position:absolute;top:-6px;width:3px;height:22px;background:#0e1c2b;border-radius:2px;transform:translateX(-50%)}
     .ticks{display:flex;justify-content:space-between;font-size:11px;color:#8a97a4;position:relative;height:14px}
-    .ticks span{position:absolute;transform:translateX(-50%)}
+    .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+    .ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
     .key{margin-top:8px;font-size:14px}
     .key b{font-weight:650}
     .warn{margin-top:8px;font-size:13px;color:#7a4b00;background:#fff6e5;border:1px solid #f3dfb6;border-radius:10px;padding:7px 11px}
