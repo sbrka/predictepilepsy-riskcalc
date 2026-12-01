@@ -57,6 +57,8 @@
     .links{margin-top:10px;font-size:13px}
     .links a{color:#135ba8;font-weight:600;text-decoration:none;margin-right:14px}
     .links a:hover{text-decoration:underline}
+    .less{margin-top:14px;border:1.5px solid #cfe4fb;background:#fff;color:#135ba8;font-weight:650;font-size:13.5px;padding:7px 15px;border-radius:999px;cursor:pointer;font-family:inherit}
+    .less:hover{background:#eef6fe}.less:focus-visible{outline:2px solid #1f83e6;outline-offset:2px}
     svg text{font-family:inherit}
     @media (max-width:700px){.grid{grid-template-columns:1fr}.radar{max-width:240px;margin:0 auto}
       .doms{grid-template-columns:1fr 1fr 40px;}.doms .bd{display:none}.card{padding:16px}.score{font-size:38px}}
@@ -129,15 +131,24 @@
           <div class="key">Strongest: <b>${esc(best[0])}</b> (${Math.round(best[1])}%) · Weakest: <b>${esc(worst[0])}</b> (${Math.round(worst[1])}%)</div>
           ${p.bl ? `<div class="warn">Close to a band threshold: with other raters this model can fall in the neighboring band.</div>` : ""}
           <details${this.hasAttribute("open") ? " open" : ""}>
-            <summary>More details</summary>
+            <summary><span class="sl">More details</span></summary>
             <div class="grid">${radar(p)}<div class="doms">${doms}</div></div>
             <div class="note">Each domain as % of its maximum; the bar is the mean of ${p.n} raters, the grey band their range.</div>
             ${p.z.length ? `<div class="zero"><b>0 points from every rater:</b> ${p.z.map(esc).join(" · ")}</div>` : ""}
             ${p.pb[1] ? `<div class="pb">PROBAST: overall risk of bias judged <b>high</b> by ${p.pb[0]} of ${p.pb[1]} raters.</div>` : ""}
             <div class="note">EPIQUAL scores 28 items in 7 domains (100 points). Scores measure the distance from the current reporting standard (TRIPOD+AI); no model has reached the good band (≥80) yet. Bands: good ≥80, fair 60–79, limited 40–59, poor &lt;40. The profile appraises the published study, not how well the model works for an individual patient.</div>
             <div class="links"><a href="https://predictepilepsy.com/epiqual/">How EPIQUAL works</a>${p.doi ? `<a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">Original publication</a>` : ""}</div>
+            <button class="less" type="button" aria-label="Show less: close the details">Show less ▴</button>
           </details>
         </section>`;
+      const det = root.querySelector("details"), sl = root.querySelector(".sl");
+      const sync = () => { sl.textContent = det.open ? "Less details" : "More details"; };
+      det.addEventListener("toggle", () => { sync(); this.dispatchEvent(new CustomEvent("epiqual-toggle", { bubbles: true, composed: true, detail: { open: det.open, model: id } })); });
+      root.querySelector(".less").addEventListener("click", () => {
+        det.open = false; const s = det.querySelector("summary");
+        if (s.getBoundingClientRect().top < 60) s.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+      sync();
       this._place();
     }
   }

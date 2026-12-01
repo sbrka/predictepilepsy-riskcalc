@@ -222,8 +222,11 @@
           <div class="acts">${link(p)}<button data-open="${p.id}" aria-expanded="${this.st.open === p.id}">${this.st.open === p.id ? "Hide profile ▾" : "Full profile ▸"}</button>${p.doi ? `<a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">Paper ↗</a>` : ""}</div>
           ${this.st.open === p.id ? `<div class="det"><epiqual-profile model="${p.id}" standalone open></epiqual-profile></div>` : ""}
         </article>`).join("")}</div>`;
-      L.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { const id = b.dataset.open; this.st.open = this.st.open === id ? null : id; this.drawList();
-        const c = this.R.querySelector(`.card[data-id="${id}"]`); if (c && this.st.open) c.scrollIntoView({ behavior: "smooth", block: "nearest" }); }));
+      const shrink = (id) => { this.st.open = null; this.drawList(); const c = this.R.querySelector(`.card[data-id="${id}"]`); if (c && c.getBoundingClientRect().top < 60) c.scrollIntoView({ behavior: "smooth", block: "center" }); };
+      L.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { const id = b.dataset.open; if (this.st.open === id) return shrink(id); this.st.open = id; this.drawList();
+        const c = this.R.querySelector(`.card[data-id="${id}"]`); if (c) c.scrollIntoView({ behavior: "smooth", block: "nearest" }); }));
+      const det = L.querySelector(".card.wide .det");   // closing the profile ("Less details" or "Show less") shrinks the card again
+      if (det) det.addEventListener("epiqual-toggle", (e) => { if (e.detail && e.detail.open === false) shrink(this.st.open); });
     }
     // ---------- rating tool ----------
     drawRate() {
